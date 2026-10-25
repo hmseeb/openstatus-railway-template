@@ -41,7 +41,7 @@
     "tinybird-local": {
       "icon": "https://www.tinybird.co/favicon.ico",
       "source": {
-        "image": "ghcr.io/hmseeb/openstatus-railway-tinybird-local:3fa4995-r2"
+        "image": "ghcr.io/hmseeb/openstatus-railway-tinybird-local:3fa4995-r3"
       },
       "deploy": {
         "restartPolicyType": "ALWAYS"
@@ -86,7 +86,7 @@
     "tinybird-deploy": {
       "icon": "https://www.openstatus.dev/icon.png",
       "source": {
-        "image": "ghcr.io/hmseeb/openstatus-railway-tinybird-deploy:3fa4995-r2"
+        "image": "ghcr.io/hmseeb/openstatus-railway-tinybird-deploy:3fa4995-r3"
       },
       "deploy": {
         "$note": "One-shot: waits for Tinybird Local, loads OpenStatus's datasources and pipes, verifies one endpoint, exits 0.",
@@ -182,7 +182,8 @@
     "dashboard": {
       "icon": "https://www.openstatus.dev/icon.png",
       "source": {
-        "image": "ghcr.io/openstatushq/openstatus-dashboard:3fa4995"
+        "$note": "Upstream dashboard plus one sed (images/dashboard): onboarding's 'Run first check' POSTs to OpenStatus's cloud checkers, which cannot answer a self-hosted install (it always showed 'Couldn't reach <url>') and received this deploy's CRON_SECRET. The URLs now point at cron:8081 (images/cron/preview.py, test/preview.sh), which runs one real check from inside the project. The build fails if the strings move.",
+        "image": "ghcr.io/hmseeb/openstatus-railway-dashboard:3fa4995-r3"
       },
       "deploy": {
         "healthcheckPath": "/login",
@@ -546,7 +547,7 @@
     "cron": {
       "icon": "https://www.openstatus.dev/icon.png",
       "source": {
-        "image": "ghcr.io/hmseeb/openstatus-railway-cron:3fa4995-r2"
+        "image": "ghcr.io/hmseeb/openstatus-railway-cron:3fa4995-r3"
       },
       "deploy": {
         "restartPolicyType": "ALWAYS"
@@ -572,7 +573,8 @@
           "defaultValue": "railway-us-east=${{probe.OPENSTATUS_KEY}},railway-us-west=${{probe-us-west.OPENSTATUS_KEY}},railway-eu-west=${{probe-eu-west.OPENSTATUS_KEY}},railway-asia=${{probe-asia.OPENSTATUS_KEY}}",
           "description": "Probe name=token pairs registered as private locations on the first workspace."
         }
-      }
+      },
+      "$note": "Also serves the onboarding preview checker on :8081 (private network only). The dashboard image hardcodes the hostname cron.railway.internal, so keep this service named cron."
     }
   }
 }

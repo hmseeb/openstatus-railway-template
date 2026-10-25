@@ -44,7 +44,7 @@ Only people who can read your Railway logs can log in, which is what keeps the i
 
 **Monitors**
 
-The onboarding screen's first check runs from OpenStatus's cloud regions, which do not exist self-hosted, so it says it couldn't reach your URL. Click Continue; the monitor is saved and your own probes start checking it within about 10 minutes.
+The onboarding screen's first check runs once from inside your project and shows a single Railway row with real status and latency (the 27-region wording is upstream's copy; self-hosted checks only run from your own probes). Your probes then pick the monitor up within about 10 minutes.
 
 Create further monitors as usual. Any monitor with no private location selected is attached to all four probes automatically. If you pick specific probes, your choice is kept. OpenStatus's own cloud regions do not exist self-hosted, so only the private locations run checks. The shortest check interval is 1 minute.
 
