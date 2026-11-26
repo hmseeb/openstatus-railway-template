@@ -11,7 +11,7 @@ routes=$(grep -oE 'openstatus-cron /cron/[a-z/-]+' "$E" | sed 's#openstatus-cron
 for r in $routes; do
   case "$r" in
     private-location-health) ;;
-    *) fail "entrypoint schedules /cron/$r, which workflows 9620756 does not serve" ;;
+    *) fail "entrypoint schedules /cron/$r, which the pinned workflows build does not serve" ;;
   esac
 done
 grep -q 'external-status' "$E" && fail "stale external-status mention in $E"

@@ -16,6 +16,8 @@ ref = re.search(r"OPENSTATUS_REF=([0-9a-f]{7})", (root / "images/tinybird-deploy
 dash = re.search(r"openstatus-dashboard:([0-9a-f]{7})", (root / "images/dashboard/Dockerfile").read_text()).group(1)
 ci_tag = re.search(r"openstatus-railway-\$\{\{ matrix.image \}\}:(\S+)", (root / ".github/workflows/build.yml").read_text()).group(1)
 fails = []
+TARGET = "ed30933"
+PROBE = "6182df59e52289871db208970c7bb8a078250f3bdfbffd4b89c743229f3e673c"
 
 
 def check(name, ok):
@@ -35,4 +37,10 @@ for n, img in images.items():
     elif "hmseeb/openstatus-railway-" in img:
         check(f"{n} own image on {ci_tag}", img.endswith(":" + ci_tag))
 check("probes share one digest", len({i for n, i in images.items() if n.startswith("probe")}) == 1)
+# The tested build: newest main commit tagged on all six upstream images, and the probe's :latest digest then.
+check(f"OpenStatus pinned to {TARGET}", ref == TARGET)
+check("probe pinned to the tested digest", all(i.endswith("@sha256:" + PROBE) for n, i in images.items() if n.startswith("probe")))
+# Since ed30933 uptime-history is months of history (a number); a boolean true would read as 12.
+limits = json.loads(re.search(r"LIMITS_JSON='(\{.*\})'", (root / "images/cron/os-admin").read_text()).group(1))
+check("os-admin uptime-history is 24 months", limits["uptime-history"] == 24)
 sys.exit(1 if fails else 0)
