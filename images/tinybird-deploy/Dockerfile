@@ -1,6 +1,6 @@
 FROM python:3.12-slim
 
-ARG OPENSTATUS_REF=ed30933f9ec12c9b319c990ab15c5974d0c056a9
+ARG OPENSTATUS_REF=e3e147206ceb9bafc6cdcc382c41d75314afe1d2
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl ca-certificates jq \
