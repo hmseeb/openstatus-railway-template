@@ -16,8 +16,8 @@ ref = re.search(r"OPENSTATUS_REF=([0-9a-f]{7})", (root / "images/tinybird-deploy
 dash = re.search(r"openstatus-dashboard:([0-9a-f]{7})", (root / "images/dashboard/Dockerfile").read_text()).group(1)
 ci_tag = re.search(r"openstatus-railway-\$\{\{ matrix.image \}\}:(\S+)", (root / ".github/workflows/build.yml").read_text()).group(1)
 fails = []
-TARGET = "e3e1472"
-PROBE = "7c1f9934c7541ab21ffca1edb6579f1a97ea67b8ea654f474b3783438520d793"
+TARGET = "38afc8a"
+PROBE = "9c7750a804e9dae9ad53b0a0e33c50a7a5b028118d0cad61a941bef499bcdffb"
 
 
 def check(name, ok):
