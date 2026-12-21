@@ -2,7 +2,7 @@ name: Build and push images
 
 on:
   push:
-    branches: [main]
+    branches: [main, "ship/**"]
     paths: ["images/**", ".github/workflows/build.yml"]
   workflow_dispatch:
 
@@ -11,7 +11,22 @@ permissions:
   packages: write
 
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Offline pin and image tests
+        run: |
+          python3 test/listing_test.py
+          sh test/crontab.sh
+          sh test/auto.sh
+          sh test/preview.sh
+
   build:
+    needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -31,9 +46,8 @@ jobs:
           push: true
           # Railway runs amd64.
           platforms: linux/amd64
-          # 38afc8a-r1 = OpenStatus 38afc8a (2026-12-13). Before: e3e1472 r1 (2026-12-05), ed30933 r1 (2026-11-25), 9620756 r1 (2026-11-18), 3fa4995 r1-r3 (r2 re-partitioned short-TTL Tinybird datasources, r3 routed the onboarding first check to the cron service).
+          # 2907587-r1 = OpenStatus 2907587 (2026-12-21). Tested upstream tags end at this commit; private-location ships separately and stays digest-pinned. Only the immutable version tag is written: ship/** builds must never move latest or an old tag.
           tags: |
-            ghcr.io/${{ github.repository_owner }}/openstatus-railway-${{ matrix.image }}:38afc8a-r1
-            ghcr.io/${{ github.repository_owner }}/openstatus-railway-${{ matrix.image }}:latest
+            ghcr.io/${{ github.repository_owner }}/openstatus-railway-${{ matrix.image }}:2907587-r1
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,mode=max,scope=${{ matrix.image }}

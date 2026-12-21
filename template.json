@@ -1,6 +1,6 @@
 {
-  "$note": "Build sheet for OpenStatus (openstatusHQ/openstatus, AGPL-3.0, pinned to commit 38afc8a of 2026-12-13, the newest main commit tagged on all six upstream images; upstream tags images by short commit and ships no releases or tags, and :latest follows main, so every image stays on the commit tag). Topology mirrors the incumbent /deploy/openstatus (ephraimduncan/openstatus-railway, 15 services, 10 deploys) because it is the one that works: the Go probes need the ingest server, Tinybird Local needs thread caps for Railway's 1000-PID limit, and two one-shot jobs load the SQL and analytics schemas. Differences: upstream images are used directly with their settings as template literals (the incumbent wrapped seven images in FROM+ENV Dockerfiles because templateGenerate strips literals; upsert.py writes the config directly), every image is pinned, and the cron sidecar runs `os-admin auto` every minute so the deployer never needs railway ssh (images/cron, test/auto.sh). Policy gate: REVIEW (uptime probes send traffic to hosts the deployer names). Mitigation: login is a magic link printed only to the dashboard logs unless the deployer adds a Resend key, probes only serve the first workspace (the deployer's), and periodicity has a 1 minute floor. upsert.py strips every $note key and mints fresh UUIDs.",
-  "$note_bump": "2026-12-13: OpenStatus e3e1472 -> 38afc8a (24 upstream commits), own images 38afc8a-r1, probe digest 7c1f9934 -> 9c7750a8 (:latest of ghcr.io/openstatushq/private-location on 2026-12-09). All seven upstream images (workflows, status-page, db-migrate, server, private-location, dashboard, checker) carry the 38afc8a tag (ghcr package versions API). Schema: one new migration 0100 (page.subscription_channels, NOT NULL with a default), applied by db-migrate. Env: only a checker ALLOW_PRIVATE_TARGETS flag in .env.docker.example, the template has no checker. Server now listens on 0.0.0.0 (IPv4 only, #3228): nothing in this template calls the server over the private network (probes use private-location, workflows and cron talk to workflows), and Railway's healthcheck plus the public edge both reach it, so no change was needed. Verified on a scratch deploy: all 14 services SUCCESS, magic-link login, monitor created via tRPC, probe ran it and ingested through private-location into Tinybird (ping_response__v8) with status success. Other changes are UI, status-page caching, SSRF hardening in the checker, and private-location heartbeat. PREVIOUS: 2026-12-05: OpenStatus ed30933 -> e3e1472 (33 upstream commits), own images e3e1472-r1, probe digest 6182df59 -> 7c1f9934. All six upstream images carry the e3e1472 tag (checked via the ghcr package versions API). Compose and env diff ed30933...e3e1472: only removals (QSTASH_*, SCREENSHOT_SERVICE_URL from .env.docker.example) and libsql-server pinned to d6c75af, which has the digest this template already pins (6dd3eb27, checked on ghcr). 'checker: drop the Cloud Tasks cron path' (#2965) removes CHECKER_TRANSPORT and Cloud Tasks from the cloud publisher in apps/workflows/src/cron/checker.ts; workflows skips publishing when GCP is unset, as before, and the cron sidecar only calls /cron/private-location-health, so nothing here depends on it. No db schema, tinybird or plan-limit files changed. Fixes picked up: status-page auth redirects restricted to the request origin (#3205), heartbeat email alerts no longer crash (#3217).",
+  "$note": "Build sheet for OpenStatus (openstatusHQ/openstatus, AGPL-3.0, pinned to commit 2907587 of 2026-12-21, the newest main commit tagged on all six upstream images; upstream tags images by short commit and ships no releases or tags, and :latest follows main, so every image stays on the commit tag). Topology mirrors the incumbent /deploy/openstatus (ephraimduncan/openstatus-railway, 15 services, 10 deploys) because it is the one that works: the Go probes need the ingest server, Tinybird Local needs thread caps for Railway's 1000-PID limit, and two one-shot jobs load the SQL and analytics schemas. Differences: upstream images are used directly with their settings as template literals (the incumbent wrapped seven images in FROM+ENV Dockerfiles because templateGenerate strips literals; upsert.py writes the config directly), every image is pinned, and the cron sidecar runs `os-admin auto` every minute so the deployer never needs railway ssh (images/cron, test/auto.sh). Policy gate: REVIEW (uptime probes send traffic to hosts the deployer names). Mitigation: login is a magic link printed only to the dashboard logs unless the deployer adds a Resend key, probes only serve the first workspace (the deployer's), and periodicity has a 1 minute floor. upsert.py strips every $note key and mints fresh UUIDs.",
+  "$note_bump": "2026-12-21: OpenStatus 38afc8a -> 2907587 (36 upstream commits), own images 2907587-r1, probe digest 9c7750a8 -> 1859ea37 (:latest of ghcr.io/openstatushq/private-location on 2026-12-21). All seven upstream images (workflows, status-page, db-migrate, server, private-location, dashboard, checker) carry the 2907587 tag (GHCR manifest checks; private-location has no 2907587 tag). Schema: four additive migrations applied by db-migrate: 0101 outbox/outbox_dead_letter/outbox_summary, 0102 monitor dispatch and maintenance indexes, 0103 event/webhook_endpoint/webhook_delivery, 0104 workspace_downgrade_grace. Env: CRON_SECRET is now required by dashboard and status-page; this template already mints it on workflows and references it from both. Outbox: the generic package and workflows drainer deliver monitor notifications, status-page subscriber updates and webhooks; no extra service or variable. Probe: private-location :latest digest 1859ea37; DNS OTel config is additive to the probe protocol. PREVIOUS: 2026-12-13: OpenStatus e3e1472 -> 38afc8a (24 upstream commits), own images 38afc8a-r1, probe digest 7c1f9934 -> 9c7750a8 (:latest of ghcr.io/openstatushq/private-location on 2026-12-09). All seven upstream images (workflows, status-page, db-migrate, server, private-location, dashboard, checker) carry the 38afc8a tag (ghcr package versions API). Schema: one new migration 0100 (page.subscription_channels, NOT NULL with a default), applied by db-migrate. Env: only a checker ALLOW_PRIVATE_TARGETS flag in .env.docker.example, the template has no checker. Server now listens on 0.0.0.0 (IPv4 only, #3228): nothing in this template calls the server over the private network (probes use private-location, workflows and cron talk to workflows), and Railway's healthcheck plus the public edge both reach it, so no change was needed. Verified on a scratch deploy: all 14 services SUCCESS, magic-link login, monitor created via tRPC, probe ran it and ingested through private-location into Tinybird (ping_response__v8) with status success. Other changes are UI, status-page caching, SSRF hardening in the checker, and private-location heartbeat. PREVIOUS: 2026-12-05: OpenStatus ed30933 -> e3e1472 (33 upstream commits), own images e3e1472-r1, probe digest 6182df59 -> 7c1f9934. All six upstream images carry the e3e1472 tag (checked via the ghcr package versions API). Compose and env diff ed30933...e3e1472: only removals (QSTASH_*, SCREENSHOT_SERVICE_URL from .env.docker.example) and libsql-server pinned to d6c75af, which has the digest this template already pins (6dd3eb27, checked on ghcr). 'checker: drop the Cloud Tasks cron path' (#2965) removes CHECKER_TRANSPORT and Cloud Tasks from the cloud publisher in apps/workflows/src/cron/checker.ts; workflows skips publishing when GCP is unset, as before, and the cron sidecar only calls /cron/private-location-health, so nothing here depends on it. No db schema, tinybird or plan-limit files changed. Fixes picked up: status-page auth redirects restricted to the request origin (#3205), heartbeat email alerts no longer crash (#3217).",
   "name": "OpenStatus (Auto Setup)",
   "services": {
     "libsql": {
@@ -42,7 +42,7 @@
     "tinybird-local": {
       "icon": "https://www.tinybird.co/favicon.ico",
       "source": {
-        "image": "ghcr.io/hmseeb/openstatus-railway-tinybird-local:38afc8a-r1"
+        "image": "ghcr.io/hmseeb/openstatus-railway-tinybird-local:2907587-r1"
       },
       "deploy": {
         "restartPolicyType": "ALWAYS"
@@ -70,7 +70,7 @@
     "db-migrate": {
       "icon": "https://www.openstatus.dev/icon.png",
       "source": {
-        "image": "ghcr.io/openstatushq/openstatus-db-migrate:38afc8a"
+        "image": "ghcr.io/openstatushq/openstatus-db-migrate:2907587"
       },
       "deploy": {
         "$note": "One-shot: applies the schema and exits 0. Retries cover libSQL still booting.",
@@ -87,7 +87,7 @@
     "tinybird-deploy": {
       "icon": "https://www.openstatus.dev/icon.png",
       "source": {
-        "image": "ghcr.io/hmseeb/openstatus-railway-tinybird-deploy:38afc8a-r1"
+        "image": "ghcr.io/hmseeb/openstatus-railway-tinybird-deploy:2907587-r1"
       },
       "deploy": {
         "$note": "One-shot: waits for Tinybird Local, loads OpenStatus's datasources and pipes, verifies one endpoint, exits 0.",
@@ -108,7 +108,7 @@
     "workflows": {
       "icon": "https://www.openstatus.dev/icon.png",
       "source": {
-        "image": "ghcr.io/openstatushq/openstatus-workflows:38afc8a"
+        "image": "ghcr.io/openstatushq/openstatus-workflows:2907587"
       },
       "deploy": {
         "healthcheckPath": "/ping",
@@ -184,7 +184,7 @@
       "icon": "https://www.openstatus.dev/icon.png",
       "source": {
         "$note": "Upstream dashboard plus one sed (images/dashboard): onboarding's 'Run first check' POSTs to OpenStatus's cloud checkers, which cannot answer a self-hosted install (it always showed 'Couldn't reach <url>') and received this deploy's CRON_SECRET. The URLs now point at cron:8081 (images/cron/preview.py, test/preview.sh), which runs one real check from inside the project. The build fails if the strings move.",
-        "image": "ghcr.io/hmseeb/openstatus-railway-dashboard:38afc8a-r1"
+        "image": "ghcr.io/hmseeb/openstatus-railway-dashboard:2907587-r1"
       },
       "deploy": {
         "healthcheckPath": "/login",
@@ -272,7 +272,7 @@
     "status-page": {
       "icon": "https://www.openstatus.dev/icon.png",
       "source": {
-        "image": "ghcr.io/openstatushq/openstatus-status-page:38afc8a"
+        "image": "ghcr.io/openstatushq/openstatus-status-page:2907587"
       },
       "deploy": {
         "healthcheckPath": "/api/health",
@@ -346,7 +346,7 @@
     "server": {
       "icon": "https://www.openstatus.dev/icon.png",
       "source": {
-        "image": "ghcr.io/openstatushq/openstatus-server:38afc8a"
+        "image": "ghcr.io/openstatushq/openstatus-server:2907587"
       },
       "deploy": {
         "healthcheckPath": "/ping",
@@ -412,7 +412,7 @@
     "private-location": {
       "icon": "https://www.openstatus.dev/icon.png",
       "source": {
-        "image": "ghcr.io/openstatushq/openstatus-private-location:38afc8a"
+        "image": "ghcr.io/openstatushq/openstatus-private-location:2907587"
       },
       "deploy": {
         "healthcheckPath": "/health",
@@ -461,7 +461,7 @@
       "icon": "https://www.openstatus.dev/icon.png",
       "source": {
         "$note": "Upstream publishes this probe only as :latest, so it is pinned by digest (the latest build of 2026-12-04 10:11 UTC, the multi-arch index digest, after the checker changes up to e3e1472; the build commit is not published, only the digest).",
-        "image": "ghcr.io/openstatushq/private-location@sha256:9c7750a804e9dae9ad53b0a0e33c50a7a5b028118d0cad61a941bef499bcdffb"
+        "image": "ghcr.io/openstatushq/private-location@sha256:1859ea3773d23a2fab1ee219b139c2704ca55cacbf9bb23648292b540fd49326"
       },
       "deploy": {
         "restartPolicyType": "ALWAYS"
@@ -481,7 +481,7 @@
       "icon": "https://www.openstatus.dev/icon.png",
       "source": {
         "$note": "Upstream publishes this probe only as :latest, so it is pinned by digest (the latest build of 2026-12-04 10:11 UTC, the multi-arch index digest, after the checker changes up to e3e1472; the build commit is not published, only the digest).",
-        "image": "ghcr.io/openstatushq/private-location@sha256:9c7750a804e9dae9ad53b0a0e33c50a7a5b028118d0cad61a941bef499bcdffb"
+        "image": "ghcr.io/openstatushq/private-location@sha256:1859ea3773d23a2fab1ee219b139c2704ca55cacbf9bb23648292b540fd49326"
       },
       "deploy": {
         "$note": "multiRegionConfig is stored in the template but templateDeployV2 ignores it (verified 2026-10-25: all four probes landed in the workspace default region). Kept so it takes effect if Railway starts honoring it; the listing tells deployers to move three probes.",
@@ -507,7 +507,7 @@
       "icon": "https://www.openstatus.dev/icon.png",
       "source": {
         "$note": "Upstream publishes this probe only as :latest, so it is pinned by digest (the latest build of 2026-12-04 10:11 UTC, the multi-arch index digest, after the checker changes up to e3e1472; the build commit is not published, only the digest).",
-        "image": "ghcr.io/openstatushq/private-location@sha256:9c7750a804e9dae9ad53b0a0e33c50a7a5b028118d0cad61a941bef499bcdffb"
+        "image": "ghcr.io/openstatushq/private-location@sha256:1859ea3773d23a2fab1ee219b139c2704ca55cacbf9bb23648292b540fd49326"
       },
       "deploy": {
         "$note": "multiRegionConfig is stored in the template but templateDeployV2 ignores it (verified 2026-10-25: all four probes landed in the workspace default region). Kept so it takes effect if Railway starts honoring it; the listing tells deployers to move three probes.",
@@ -533,7 +533,7 @@
       "icon": "https://www.openstatus.dev/icon.png",
       "source": {
         "$note": "Upstream publishes this probe only as :latest, so it is pinned by digest (the latest build of 2026-12-04 10:11 UTC, the multi-arch index digest, after the checker changes up to e3e1472; the build commit is not published, only the digest).",
-        "image": "ghcr.io/openstatushq/private-location@sha256:9c7750a804e9dae9ad53b0a0e33c50a7a5b028118d0cad61a941bef499bcdffb"
+        "image": "ghcr.io/openstatushq/private-location@sha256:1859ea3773d23a2fab1ee219b139c2704ca55cacbf9bb23648292b540fd49326"
       },
       "deploy": {
         "$note": "multiRegionConfig is stored in the template but templateDeployV2 ignores it (verified 2026-10-25: all four probes landed in the workspace default region). Kept so it takes effect if Railway starts honoring it; the listing tells deployers to move three probes.",
@@ -558,7 +558,7 @@
     "cron": {
       "icon": "https://www.openstatus.dev/icon.png",
       "source": {
-        "image": "ghcr.io/hmseeb/openstatus-railway-cron:38afc8a-r1"
+        "image": "ghcr.io/hmseeb/openstatus-railway-cron:2907587-r1"
       },
       "deploy": {
         "restartPolicyType": "ALWAYS"

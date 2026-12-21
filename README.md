@@ -99,7 +99,7 @@ By deploying OpenStatus on Railway, you are one step closer to supporting a comp
 ## For maintainers
 
 - `template.json` is the build sheet; every non-obvious choice carries a `$note`. `upsert.py` writes it to Railway directly (no `templateGenerate`).
-- `images/` builds four images to GHCR on push from the public image repo hmseeb/openstatus-railway (`.github/workflows/build.yml`). Tags are `COMMIT-rN`; bump the tag in both the workflow and `template.json`.
+- `images/` builds four images to GHCR on push from the public image repo hmseeb/openstatus-railway (`.github/workflows/build.yml`). Tags are immutable `COMMIT-rN`; bump the tag in both the workflow and `template.json`. Pushes to `ship/**` build and test the new version tag without moving `latest` or any old tag.
 - `test/auto.sh` checks the `os-admin auto` contract, `test/preview.sh` the onboarding preview checker, `test/crontab.sh` that the cron sidecar only calls routes workflows still serves (python3, sqlite3, curl, jq), and `test/listing_test.py` the listing text and that every image is on one commit.
 - Upgrading OpenStatus: pick a commit whose short sha is tagged on all six `ghcr.io/openstatushq/openstatus-*` images, update `template.json`, the dashboard `FROM` and `OPENSTATUS_REF` in `images/tinybird-deploy/Dockerfile`, re-pin the probe digest, then redeploy `db-migrate` and `tinybird-deploy` first.
 
