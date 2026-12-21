@@ -57,7 +57,14 @@ jobs:
         run: |
           set -euo pipefail
           while read -r image expected; do
-            actual="$(docker buildx imagetools inspect "ghcr.io/${{ github.repository_owner }}/openstatus-railway-${image}:2907587-r1" | awk '/^Digest: / {print $2; exit}')"
+            actual=""
+            for attempt in 1 2 3; do
+              out="$(docker buildx imagetools inspect "ghcr.io/${{ github.repository_owner }}/openstatus-railway-${image}:2907587-r1" 2>&1)" \
+                && actual="$(printf '%s\n' "$out" | awk '/^Digest: / {print $2; exit}')" \
+                && [ -n "$actual" ] && break
+              echo "attempt $attempt failed for $image: $out"
+              sleep 5
+            done
             echo "$image: expected $expected, got $actual"
             test "$actual" = "$expected"
           done <<'EOF'
