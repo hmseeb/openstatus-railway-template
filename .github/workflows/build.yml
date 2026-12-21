@@ -43,7 +43,8 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: images/${{ matrix.image }}
-          push: true
+          # Only the owning image repo writes GHCR packages; template ship branches build and verify the published owner digests below instead.
+          push: ${{ !startsWith(github.ref, 'refs/heads/ship/') }}
           # Railway runs amd64.
           platforms: linux/amd64
           # 2907587-r1 = OpenStatus 2907587 (2026-12-21). Tested upstream tags end at this commit; private-location ships separately and stays digest-pinned. Only the immutable version tag is written: ship/** builds must never move latest or an old tag.
@@ -51,3 +52,17 @@ jobs:
             ghcr.io/${{ github.repository_owner }}/openstatus-railway-${{ matrix.image }}:2907587-r1
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+      - name: Verify published owner image digests
+        if: startsWith(github.ref, 'refs/heads/ship/')
+        run: |
+          set -euo pipefail
+          while read -r image expected; do
+            actual="$(docker buildx imagetools inspect "ghcr.io/${{ github.repository_owner }}/openstatus-railway-${image}:2907587-r1" | awk '/^Digest: / {print $2; exit}')"
+            echo "$image: expected $expected, got $actual"
+            test "$actual" = "$expected"
+          done <<'EOF'
+          cron sha256:6cb98ae0a0b2146a0024306195f6ae20366128f1d7962d926774193d14f439a3
+          dashboard sha256:58450d725243cb82962d2ca6c10c6d869e4c52875772fc860b2c522809d7c703
+          tinybird-local sha256:461cd2e6e228d8b6bf9c06007748f46f01083ebb4f93734b83b5cf34b935dac6
+          tinybird-deploy sha256:845900790d341358ddc8622b34fdcb563a19b17c41664c1969be383333ac974a
+          EOF
